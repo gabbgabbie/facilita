@@ -3,15 +3,37 @@
 namespace Source\WebService;
 
 use Source\Models\Product;
+use SorFabioSantos\Uploader\Uploader;
+use Source\Models\Photo;
 
 class Products extends Api
 {
-    public function listProducts (): void
-    {
-        $products = new Product();
-        $this->call(200, "success", "Lista de produtos", "success")
-            ->back($products->findAll());
+    public function listProducts(array $data): void
+{
+    $this->auth();
+
+    if (!isset($data["cafe_id"])) {
+        $this->call(400, "bad_request", "Cafe ID inválido", "error")->back();
+        return;
     }
+
+    if (!filter_var($data["cafe_id"], FILTER_VALIDATE_INT)) {
+        $this->call(400, "bad_request", "Cafe ID inválido", "error")->back();
+        return;
+    }
+
+    $cafe_id = (int)$data["cafe_id"];
+    $productModel = new Product();
+    $products = $productModel->findByCafe($cafe_id);
+
+    if (empty($products)) {
+        $this->call(200, "success", "Nenhum produto encontrado", "success")->back([]);
+        return;
+    }
+
+    $this->call(200, "success", "Produtos listados com sucesso", "success")->back($products);
+}
+
 
     public function createProduct(array $data)
     {
@@ -29,7 +51,6 @@ class Products extends Api
             $data["unit"] ?? null,
             $data["stock_quantity"] ?? null,
             $data["stock_min"] ?? null,
-            false,
             $data["cafe_id"] ?? null,
             $data["category_id"] ?? null
         );
@@ -131,5 +152,70 @@ class Products extends Api
 
     $this->call(200, "success", "Produto excluído com sucesso", "success")->back();
 }
+
+public function uploadPhotos(array $data): void
+{
+    $this->auth();
+
+    if (empty($data["product_id"])) {
+        $this->call(400, "bad_request", "ID do produto não enviado", "error")->back();
+        return;
+    }
+
+    $productId = (int)$data["product_id"];
+
+    if (empty($_FILES["photos"]["name"][0])) {
+        $this->call(400, "bad_request", "Nenhuma foto enviada", "error")->back();
+        return;
+    }
+
+    $photos = $_FILES["photos"];
+    $upload = new Uploader();
+    $savedPhotos = [];
+
+    // percorre tds as imagens enviadas
+    for ($i = 0; $i < count($photos["name"]); $i++) {
+        $file = [
+            "name" => $photos["name"][$i],
+            "type" => $photos["type"][$i],
+            "tmp_name" => $photos["tmp_name"][$i],
+            "error" => $photos["error"][$i],
+            "size" => $photos["size"][$i]
+        ];
+
+        $path = $upload->Image($file);
+        if ($path) {
+            $fileName = basename($path);
+
+            // salva no banco
+            $photoModel = new Photo();
+            $photoModel->setProductId($productId);
+            $photoModel->setPhoto($fileName);
+            $photoModel->save();
+
+            $savedPhotos[] = $fileName;
+        }
+    }
+
+    $this->call(200, "success", "Fotos salvas c sucesso", "success")->back();
+
+}
+
+public function listPhotos(array $data): void
+{
+    $this->auth();
+
+    if (empty($data["product_id"])) {
+        $this->call(400, "bad_request", "Produto não enviado", "error")->back();
+        return;
+    }
+
+    $productId = (int)$data["product_id"];
+    $photosModel = new Photo();
+    $photos = $photosModel->findByProduct($productId); 
+    $this->call(200, "success", "Sucesso", "success")->back($photos);
+}
+
+
 
 }

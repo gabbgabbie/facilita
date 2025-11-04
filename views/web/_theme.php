@@ -6,6 +6,7 @@
   <title><?= $title ?? "Facilita" ?></title>
   <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=Raleway&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="<?= url("assets/_shared/css/toast.css") ?>">
+  <link rel="icon"href="<?= url("assets/imgs/icon.png") ?>">
 <script src="<?= url("assets/_shared/js/toast.js") ?>" ></script>
 
 </head>

@@ -54,16 +54,18 @@
         </div>
         <form id="task-form">
           <div class="form-grid">
-            <div class="form-group">
-              <label class="form-label">Nome da Tarefa</label>
-              <input type="text" class="form-input" required>
-            </div>
 
             <div class="form-group">
               <label class="form-label">Descrição</label>
-              <input type="text" class="form-input" required>
+              <input name="description" type="text" class="form-input" required>
             </div>
           </div>
+            <div class="form-group">
+              <label class="form-label">Funcionário</label>
+              <select class="form-select" name="user_id" required>
+                <option value="">Selecione...</option>
+              </select>
+            </div>
           <div class="form-actions">
             <button type="button" class="btn-cancel">Limpar</button>
             <button type="submit" class="btn-save">Salvar</button>
@@ -82,24 +84,14 @@
         <thead>
           <tr>
             <th>Tarefa</th>
+            <th>Responsável</th>
             <th>Status</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td>
-              <div class="task-info">
-                <div>Ligar a geladeira</div>
-              </div>
-            </td>
-            <td><span class="stock-status status-low">Pendente</span></td>
-            <td class="actions-cell">
-              <div class="action-icon view-icon" title="Visualizar"><i class="fas fa-eye"></i></div>
-              <div class="action-icon edit-icon" title="Editar"><i class="fas fa-edit"></i></div>
-              <div class="action-icon delete-icon" title="Excluir"><i class="fas fa-trash"></i></div>
-            </td>
-          </tr>
+          <
+        
         </tbody>
       </table>
     </main>

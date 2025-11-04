@@ -37,6 +37,7 @@ $route->post("/add", "Users:createUser");
 
 $route->post("/addEmployee", "Users:createEmployee");
 $route->post("/update", "Users:updateUser");
+$route->post("/update/employee", "Users:updateEmployee");
 $route->post("/update/password", "Users:updatePassword");
 $route->post("/photo", "Users:updatePhoto");
 $route->post("/update/cafeid", "Users:updateCafeId");
@@ -63,11 +64,13 @@ $route->delete("/delete/id/{id}", "Cafes:deleteCafe");
 //Products
 
 $route->group("/products");
-$route->get("/", "Products:listProducts");
+$route->get("/{cafe_id}", "Products:listProducts");
 
 $route->get("/id/{id}", "Products:listProductById");
 
 $route->post("/add", "Products:createProduct");
+$route->post("/photos", "Products:uploadPhotos");
+$route->post("/photos/list", "Products:listPhotos");
 
 $route->put("/update", "Products:updateProduct");
 $route->delete("/delete/id/{id}", "Products:deleteProduct");
@@ -83,6 +86,16 @@ $route->post("/add", "Categories:createCategory");
 
 $route->put("/update", "Categories:updateCategory");
 $route->delete("/delete/id/{id}", "Categories:deleteCategory");
+$route->group("null");
+
+//tasks
+$route->group("/tasks");
+$route->post("/add", "Tasks:createTask");
+$route->get("/{cafe_id}", "Tasks:listTasks");
+$route->get("/{cafe_id}/{user_id}", "Tasks:listTasksByEmployee");
+$route->post("/update", "Tasks:updateTask");
+$route->delete("/delete/id/{id}", "Tasks:deleteTask");
+
 
 $route->dispatch();
 

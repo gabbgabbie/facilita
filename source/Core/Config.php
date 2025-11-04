@@ -2,10 +2,10 @@
 
 const CONF_URL_BASE = "http://localhost/facilita/";
 
-const CONF_DB_HOST = "mysql";
-const CONF_DB_NAME = "db-inf-3at";
+const CONF_DB_HOST = "localhost";
+const CONF_DB_NAME = "db_facilita";
 const CONF_DB_USER = "root";
-const CONF_DB_PASSWORD = "asdf1234";
+const CONF_DB_PASSWORD = "";
 
 
 /*

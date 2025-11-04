@@ -2,6 +2,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const token = localStorage.getItem("token");
   const usuario = JSON.parse(localStorage.getItem("user-logado"));
 
+  console.log(token);
+  
+
   const btnPerfil = document.querySelector("#editperfil");
   if (btnPerfil) {
     btnPerfil.addEventListener("click", () => {

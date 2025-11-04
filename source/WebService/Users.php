@@ -60,10 +60,12 @@ class Users extends Api
         }
 
         $response = [
+            "id" => $user->getId(),
             "name" => $user->getName(),
             "email" => $user->getEmail(),
             "role" => $user->getRole(),
-            "phone" => $user->getPhone()
+            "phone" => $user->getPhone(),
+            "cafe_id" => $user->getCafeId()
         ];
         $this->call(200, "success", "Encontrado com sucesso", "success")->back($response);
     }

@@ -84,4 +84,42 @@ class Task extends Model {
         $this->id = $id;
 
     }
+
+    public function findByCafe(int $cafe_id): array
+{
+    $sql = "SELECT 
+                t.*, 
+                u.name AS user_name, 
+                u.email AS user_email
+            FROM tasks t
+            LEFT JOIN users u ON t.user_id = u.id
+            WHERE t.cafe_id = :cafe_id and t.deleted = 0
+            ORDER BY t.id DESC";
+
+    $stmt = Connect::getInstance()->prepare($sql);
+    $stmt->execute(['cafe_id' => $cafe_id]);
+
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+}
+public function findByEmployee(int $cafe_id, int $user_id): array
+{
+    $sql = "SELECT 
+                t.*, 
+                u.name AS user_name, 
+                u.email AS user_email
+            FROM tasks t
+            LEFT JOIN users u ON t.user_id = u.id
+            WHERE t.cafe_id = :cafe_id
+              AND t.user_id = :user_id
+            ORDER BY t.id DESC";
+
+    $stmt = Connect::getInstance()->prepare($sql);
+    $stmt->execute([
+        'cafe_id' => $cafe_id,
+        'user_id' => $user_id
+    ]);
+
+    return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+}
+
 }

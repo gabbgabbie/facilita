@@ -15,7 +15,6 @@ class Cafe extends Model {
     protected $deleted;
 
     public function __construct (
-          
         int $id = null,
         string $name = null,
         string $cnpj = null,

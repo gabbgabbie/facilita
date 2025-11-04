@@ -88,6 +88,39 @@
       </table>
     </main>
   </div>
+  <!-- Modal de Edição -->
+    <div class="modal-overlay" id="edit-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Funcionário</h3>
+                <button class="modal-close" id="close-modal">&times;</button>
+            </div>
+            <form id="edit-employee-form">
+                <input type="hidden" name="id" id="edit-employee-id">
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Nome</label>
+                        <input type="text" name="name" id="edit-name" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" id="edit-email" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Telefone</label>
+                        <input type="tel" name="phone" id="edit-phone" class="form-input" required>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-cancel" id="cancel-edit">Cancelar</button>
+                    <button type="submit" class="btn-save">Atualizar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 <?php  $this->start("specific-css"); ?>
 <link rel="stylesheet" href="<?= url("assets/css/app/dono/add-employees.css"); ?>">
 <?php $this->end(); ?>
