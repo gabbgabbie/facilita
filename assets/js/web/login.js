@@ -16,6 +16,7 @@ formLogin.addEventListener("submit", async (event) => {
 
     const usuario = new User(null, null, email, password);
     await usuario.login();
+    await usuario.findAll();
 });
 
     const btnPassword = document.getElementById('btnPassword');

@@ -117,7 +117,7 @@ export class User {
                 this.#role = user.role;
                 this.#cafe_id = user.cafe_id;
 
-                if (user.role === "owner") {
+                /*if (user.role === "owner") {
                     if (user.cafe_id === null) {
                         window.location.href = "/facilita/app/dono/cadastro";
                     } else {
@@ -127,7 +127,7 @@ export class User {
                     window.location.href = "/facilita/admin/";
                 } else if (user.role === "employee") {
                     window.location.href = "/facilita/app/funcionario/";
-                }
+                }*/
             } else {
                 toast.show(result.message, result.type);
             }
@@ -164,11 +164,227 @@ export class User {
     }
 
     findAll = async function () {
-        try {
+        const token = localStorage.getItem("token");
+        const response = await fetch(`http://localhost/facilita/api/users/`, {
+            method: "GET",
+            headers: { token }
+        });
 
-        } catch (error) {
-            console.error("Erro ao buscar usuários", error);
+        const data = await response.json();
+
+        if (data.type === "error") {
+            console.log(data.message, data.type);
+            return;
+        }
+
+        console.log(data);
+    }
+
+    findEmployee = async function (cafe_id) {
+        const token = localStorage.getItem("token");
+
+        try {
+            const response = await fetch(`http://localhost/facilita/api/employees/${cafe_id}`, {
+                method: "GET",
+                headers: { token: token },
+            });
+            const data = await response.text();
+
+            console.log(data);
+        } catch (err) {
+            console.error("Erro ao buscar funcionário:", err);
         }
     }
 
+    findById = async function (id) {
+        const token = localStorage.getItem("token");
+        try {
+            const response = await fetch(`http://localhost/facilita/api/employees/${id}`, {
+                method: "GET",
+                headers: { token: token },
+            });
+            const data = await response.text();
+
+            console.log(data);
+        } catch (err) {
+            console.error("Erro ao buscar usuário:", err);
+        }
+    }
+
+    insertEmployee = async function (form) {   
+        const token = localStorage.getItem("token");
+        try {
+            const response = await fetch("http://localhost/facilita/api/users/addEmployee", {
+                method: "POST",
+                headers: { "token": token },
+                body: form
+            });
+
+            const data = await response.json();
+            console.log(data.message, data.type);
+
+        } catch (err) {
+            console.error("Erro ao adicionar funcionário:", err);
+        }
+    }
+
+    update = async function (form) {
+        const token = localStorage.getItem("token");
+         try {
+            const response = await fetch("http://localhost/facilita/api/users/update", {
+                method: "POST",
+                headers: { "token": token },
+                body: form
+            });
+
+            const data = await response.json();
+            if (!response.ok) {
+                console.log(data.message);
+                return;
+            }
+            
+            if (data.type == "success") {
+                localStorage.setItem("user-logado", JSON.stringify(data.data));
+            }
+
+            if (data.trocouEmail){
+                localStorage.removeItem("user-logado")
+                //window.location.href = "/facilita/login"
+            }
+
+        } catch (err) {
+            console.error("Erro ao atualizar perfil:", err);
+        }
+    }
+
+    updatePhoto = async function (form) {
+        const file = this.files[0];
+        if (!file) {
+            console.log("Nenhum arquivo selecionado");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("photo", file);
+
+        try {
+            const response = await fetch("http://localhost/facilita/api/users/photo", {
+                method: "POST",
+                headers: { "token": token },
+                body: formData
+            });
+
+            const data = await response.json();
+
+            if (data.type == "error") {
+                toast.error(data.message)
+                return;
+            }
+
+            // att imagem e localstorage
+            fotoPerfil.src = data.data.photo;
+            //console.log(fotoPerfil.src)
+            usuario.photo = data.data.photo;
+
+            localStorage.setItem("user-logado", JSON.stringify(usuario));
+            //location.reload()
+
+        } catch (error) {
+            console.error("Erro na requisição:", error);
+            alert("não foi possível atualizar a foto: " + error.message);
+        }
+    }
+
+    resetPassword = async function (form) {
+        try {
+            const response = await fetch("http://localhost/facilita/api/users/password/reset", {
+                method: "POST",
+                headers: {token: token},
+                body: form
+            });
+
+            const data = await response.json();
+            console.log(data);
+            console.log(data.message, data.type);
+
+            if (data.type == "success") {
+                localStorage.removeItem("recoveryEmail");
+                localStorage.removeItem("user-logado");
+                localStorage.removeItem("token");
+            }
+        } catch (err) {
+            console.error("Erro ao resetar senha:", err);
+        }
+    }
+
+    verifyCode = async function (form) {        
+        try {
+            const response = await fetch("http://localhost/facilita/api/users/code/verify-password", {
+            method: "POST",
+            body: form
+            });
+
+            const data = await response.json();
+            //console.log(data.data.token);
+
+            console.log(data.message, data.type);
+            
+            if (data.type == "success") {
+                localStorage.setItem("token", data.data.token);
+                localStorage.setItem("user-logado", JSON.stringify(data.data.user));
+                //window.location.href = "/facilita/senha/reset"
+            }
+
+        } catch (err) {
+            console.error("erro ao validar código: ", err);
+        }
+    }
+
+    sendCode = async function (form) {
+        try {
+            const response = await fetch("http://localhost/facilita/api/users/code/send", {
+                method: "POST",
+                body: form
+            });
+
+            const data = await response.json();
+            console.log(data);
+            console.log(data.message, data.type);
+
+            if (data.type == "success") {
+                localStorage.setItem("recoveryEmail", email);
+                //window.location.href = "/facilita/verificação";
+            }
+
+        } catch (err) {
+            console.error("erro ao enviar email", err);
+        }
+    }
+
+    updatePassword = async function (form) {
+        try {
+            const formData = new FormData();
+            formData.append("oldPassword", oldPassword);
+            formData.append("newPassword", newPassword);
+
+            const response = await fetch("http://localhost/facilita/api/users/update/password",{
+                method: "POST",
+                headers: { token: token },
+                body: formData
+            });
+
+            const data = await response.json();
+            console.log("dados retornados: ", data);
+
+            if (!response.ok) {
+                console.log("Erro na atualização:", data.message);
+                return;
+            }
+
+            console.log(data.message, data.type);
+
+        } catch (err) {
+            console.error("Erro ao atualizar senha:", err);
+        }
+    }
 }

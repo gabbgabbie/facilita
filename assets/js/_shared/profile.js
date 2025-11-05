@@ -46,7 +46,7 @@ form.addEventListener("submit", async (event) => {
    toast.show(data.message, data.type)
     
     if (data.type == "success") {
-          localStorage.setItem("user-logado", JSON.stringify(data.data));
+      localStorage.setItem("user-logado", JSON.stringify(data.data));
     }
     setTimeout(() => { location.reload(); }, 3000);
 
