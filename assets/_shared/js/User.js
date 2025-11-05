@@ -96,6 +96,19 @@ export class User {
         this.#cafe_id = cafe_id;
     }
 
+    formLoad = function (form) {
+        console.log(form);
+        // percorrer o objeto da classe internamente
+       if (form.name) form.name.value = this.#name;
+       if (form.email) form.email.value = this.#email;
+       if (form.phone) form.phone.value = this.#phone;
+       if (form.photo) form.photo.value = this.#photo;
+       if (form.role) form.role.value = this.#role;
+       if (form.verification_code) form.verification_code.value = this.#verification_code;
+       if (form.code_expires_at) form.code_expires_at.value = this.#code_expires_at;
+       if (form.cafe_id) form.cafe_id.value = this.#cafe_id;
+    }
+
     async login() {
         const formObj = {
             email: this.#email,
@@ -363,14 +376,10 @@ export class User {
 
     updatePassword = async function (form) {
         try {
-            const formData = new FormData();
-            formData.append("oldPassword", oldPassword);
-            formData.append("newPassword", newPassword);
-
             const response = await fetch("http://localhost/facilita/api/users/update/password",{
                 method: "POST",
                 headers: { token: token },
-                body: formData
+                body: form
             });
 
             const data = await response.json();
